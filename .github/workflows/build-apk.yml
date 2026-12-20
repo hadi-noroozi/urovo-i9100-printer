@@ -1,0 +1,51 @@
+name: Build UROVO i9100 APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "master", "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Download UROVO official SDK samples
+        run: |
+          curl -L --fail -o urovo-sdk.zip https://github.com/urovosamples/SDK_ReleaseforAndroid/archive/refs/heads/master.zip
+          unzip -q urovo-sdk.zip -d urovo-sdk
+          mkdir -p app/libs
+          SDK_JAR=""
+          while IFS= read -r candidate; do
+            if jar tf "$candidate" 2>/dev/null | grep -q '^android/device/PrinterManager.class$'; then
+              SDK_JAR="$candidate"
+              break
+            fi
+          done < <(find urovo-sdk -type f -name '*.jar')
+          if [ -z "$SDK_JAR" ]; then
+            echo "Could not locate UROVO jar containing android.device.PrinterManager."
+            echo "Available jars:"
+            find urovo-sdk -type f -name '*.jar' -print
+            exit 1
+          fi
+          cp "$SDK_JAR" app/libs/urovo-device-sdk.jar
+          echo "Using SDK: $SDK_JAR"
+
+      - name: Build debug APK
+        run: |
+          gradle --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: urovo-i9100-printer-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
