@@ -1,6 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="UROVO Printer Test">
-        <activity android:name=".MainActivity" android:exported="true">
+    <uses-permission android:name="com.pos.permission.PRINTER" />
+    <application
+        android:theme="@android:style/Theme.Material.Light.NoActionBar"
+        android:label="KOZEN P3 Printer Test">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
