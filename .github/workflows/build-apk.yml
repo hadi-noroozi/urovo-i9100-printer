@@ -18,30 +18,23 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Download UROVO official SDK samples
+      - name: Set up Gradle 8.6
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.6'
+
+      - name: Download UROVO official SDK
         run: |
           curl -L --fail -o urovo-sdk.zip https://github.com/urovosamples/SDK_ReleaseforAndroid/archive/refs/heads/master.zip
           unzip -q urovo-sdk.zip -d urovo-sdk
+          SDK_JAR="urovo-sdk/SDK_ReleaseforAndroid-master/Samples/PrinterManager/libs/platform_sdk_v4.1.0326.jar"
+          test -f "$SDK_JAR"
           mkdir -p app/libs
-          SDK_JAR=""
-          while IFS= read -r candidate; do
-            if jar tf "$candidate" 2>/dev/null | grep -q '^android/device/PrinterManager.class$'; then
-              SDK_JAR="$candidate"
-              break
-            fi
-          done < <(find urovo-sdk -type f -name '*.jar')
-          if [ -z "$SDK_JAR" ]; then
-            echo "Could not locate UROVO jar containing android.device.PrinterManager."
-            echo "Available jars:"
-            find urovo-sdk -type f -name '*.jar' -print
-            exit 1
-          fi
-          cp "$SDK_JAR" app/libs/urovo-device-sdk.jar
-          echo "Using SDK: $SDK_JAR"
+          cp "$SDK_JAR" app/libs/platform_sdk_v4.1.0326.jar
+          jar tf app/libs/platform_sdk_v4.1.0326.jar | grep -q '^android/device/PrinterManager.class$'
 
       - name: Build debug APK
-        run: |
-          gradle --no-daemon assembleDebug
+        run: gradle --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
