@@ -1,30 +1,30 @@
-# UROVO i9100 Printer Test
+# KOZEN P3 Printer Test
 
-A minimal Android app to test the built-in UROVO POS thermal printer by printing the digit **1**.
+A minimal Android app that tests the built-in thermal printer on the KOZEN P3 by printing the digit **1**.
 
-## Build APK with GitHub Actions (no Android Studio required)
+## Build APK with GitHub Actions
 
 1. Open the repository's **Actions** tab.
-2. Select **Build UROVO i9100 APK**.
-3. If prompted, enable GitHub Actions for this repository.
+2. Select **Build KOZEN P3 Printer APK**.
+3. Run the workflow (or wait for the push-triggered build).
 4. Open the latest successful run.
-5. Under **Artifacts**, download `urovo-i9100-printer-debug`.
-6. Extract the ZIP and install `app-debug.apk` on the UROVO i9100.
+5. Under **Artifacts**, download `kozen-p3-printer-debug`.
+6. Extract the ZIP and install `app-debug.apk` on the KOZEN P3.
 
-A push to `master` or `main` also triggers the build automatically.
+## Implementation
 
-## What the test app does
+This project uses the KOZEN POI printer API, not the UROVO `android.device.PrinterManager` API:
+- `com.pos.sdk.printer.POIPrinterManager`
+- `com.pos.sdk.printer.models.TextPrintLine`
+- `com.pos.sdk.printer.models.PrintLine`
 
-- Opens `android.device.PrinterManager`.
-- Checks printer status.
-- Prints the digit `1` on the built-in printer.
-- Displays the returned status or any runtime error.
+The printer SDK JAR is downloaded during CI from the public KOZEN P3 sample project:
+https://github.com/GarveyXiong/QuickStartKS/tree/Kozen
 
-## SDK source
+The sample project lists P3 among its supported terminals and demonstrates this exact POI printer API.
 
-The build downloads the official UROVO Android SDK sample repository and uses the SDK JAR referenced by its PrinterManager sample:
-`Samples/PrinterManager/libs/platform_sdk_v4.1.0326.jar`.
+## Test
 
-## Important
+Open the app and tap **چاپ عدد ۱**. The app displays printer state and asynchronous print completion/errors.
 
-This is a diagnostic first build. A successful APK build does not prove that the installed firmware exposes the same printer API at runtime. Test on the actual i9100 before connecting this app to the Harajineh receipt page.
+A successful CI build only confirms compilation. Actual printer operation must be verified on the KOZEN P3 firmware.
